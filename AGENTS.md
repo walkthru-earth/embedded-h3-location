@@ -126,9 +126,10 @@ working in the Bash 3.2 that macOS ships.
 - the ESP-IDF build of `examples/basic` for `esp32s3`, once with the default
   allocator and once with `sdkconfig.alloc`, which sets the prefix
 
-CI runs the same jobs, with GCC 15 for the host tests and the mutation proof,
-and runs both presets on macOS and Ubuntu. Every action is pinned by full SHA
-with a version comment, and the `espressif/idf` image by digest.
+CI runs the same jobs, with GCC 13, 14 and 15 for the host tests and GCC 15 for
+the mutation proof, and runs both presets with Xcode 27 and on Ubuntu. Every
+action is pinned by full SHA with a version comment, and the `espressif/idf`
+image by digest.
 
 ## Licensing
 

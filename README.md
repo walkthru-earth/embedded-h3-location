@@ -21,13 +21,13 @@ The manifest has no `targets` list, as in v1, so the component manager and the r
 | Toolchain | Where it ran |
 | :--- | :--- |
 | GCC 15.2.0 (`esp-15.2.0_20251204`), `-std=gnu++23` | ESP-IDF 6.1.1 and 6.1 example builds, local and CI |
-| GCC 15, `-std=c++23` | CI host tests and mutation proof on Ubuntu 26.04 |
+| GCC 13, 14 and 15, `-std=c++23` | CI host tests on Ubuntu 26.04, the mutation proof with GCC 15 |
 | Clang 23 with libc++, `-std=c++23` | Local host tests on macOS |
-| Apple Clang 21 with libc++, `-std=c++23` | CI host presets on macOS 26 |
+| Apple Clang 21 with libc++, `-std=c++23` | CI host presets with Xcode 27 |
 | Clang 21 with libstdc++, `-std=c++23` | CI host presets on Ubuntu 26.04 |
 | Clang 23 with libstdc++ 16, `-std=c++23` | Local host tests and mutation proof on Fedora 45 |
 
-The header needs `__cpp_lib_expected >= 202211L`, the C++23 `std::expected` with monadic operations such as `transform` and `and_then`. libstdc++ defines that value from GCC 13 and libc++ from LLVM 17. GCC 12 defines only `202202L` and stops at the `#error` in the header. Clang with libstdc++, the usual pair on Linux, needs Clang 19 or later, because libstdc++ provides `std::expected` only when `__cpp_concepts` is at least `202002L`. GCC 13 and LLVM 17 were not run here, the table above lists what did run.
+The header needs `__cpp_lib_expected >= 202211L`, the C++23 `std::expected` with monadic operations such as `transform` and `and_then`. libstdc++ defines that value from GCC 13 and libc++ from LLVM 17. GCC 12 defines only `202202L` and stops at the `#error` in the header. Clang with libstdc++, the usual pair on Linux, needs Clang 19 or later, because libstdc++ provides `std::expected` only when `__cpp_concepts` is at least `202002L`. LLVM 17 was not run here, the table above lists what did run.
 
 ## What the library does
 
@@ -277,7 +277,7 @@ CI repeats the two path build on every pull request. The IDF Component Manager f
 
 ## Develop
 
-The host commands are the same on macOS and Linux. CI runs the two presets on macOS 26 on Apple silicon and on Ubuntu 26.04. It does not run the `tools/` scripts on macOS. The build needs Clang, CMake 3.21 or later, Make, Git and Python 3.
+The host commands are the same on macOS and Linux. CI runs the two presets with Xcode 27 on Apple silicon and on Ubuntu 26.04. It does not run the `tools/` scripts on macOS. The build needs Clang, CMake 3.21 or later, Make, Git and Python 3.
 
 | System | Install |
 | :--- | :--- |

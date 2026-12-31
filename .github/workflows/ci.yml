@@ -14,22 +14,30 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request cancels its older run. Every other run gets its
+# own group, so a run on main or a tag is never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 # Every action is pinned by full commit SHA and every container by digest.
 # ESP-IDF v6.1.1 is the version the OpenSensor firmware pins in
 # tools/idf-dependencies.lock. v6.1 is the oldest one idf_component.yml allows.
 
 jobs:
   host-tests:
-    name: Host tests (${{ matrix.build_type }}, GCC 15, ASan + UBSan)
+    name: Host tests (${{ matrix.build_type }}, GCC ${{ matrix.gcc }}, ASan + UBSan)
     if: github.event_name != 'schedule'
     runs-on: ubuntu-26.04
     strategy:
       fail-fast: false
       matrix:
         build_type: [Debug, Release]
+        # 13 is the oldest GCC the public header accepts.
+        gcc: [13, 14, 15]
     env:
-      CC: gcc-15
-      CXX: g++-15
+      CC: gcc-${{ matrix.gcc }}
+      CXX: g++-${{ matrix.gcc }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -45,6 +53,8 @@ jobs:
       - name: Test
         run: ctest --test-dir build --output-on-failure
 
+  # One job per system runs both presets, because hosted macOS runners are
+  # scarce.
   host-presets:
     name: Host presets (${{ matrix.os }}, Clang, ASan + UBSan)
     if: github.event_name != 'schedule'
@@ -54,15 +64,23 @@ jobs:
       matrix:
         # The commands the README gives developers, on both systems. Clang with
         # libstdc++ needs Clang 19, so ubuntu-24.04 (Clang 18) is too old.
-        os: [macos-26, ubuntu-26.04]
+        # xcode-27 is GitHub's label for its image with macOS 27 and Xcode 27.
+        os: [xcode-27, ubuntu-26.04]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Preset dev
-        run: cmake --preset dev && cmake --build --preset dev && ctest --preset dev
+        run: |
+          cmake --preset dev
+          cmake --build --preset dev --parallel
+          ctest --preset dev
       - name: Preset release
-        run: cmake --preset release && cmake --build --preset release && ctest --preset release
+        if: ${{ !cancelled() }}
+        run: |
+          cmake --preset release
+          cmake --build --preset release --parallel
+          ctest --preset release
 
   mutation:
     name: Mutation proof (every guard killed)

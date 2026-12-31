@@ -7,8 +7,8 @@ All notable changes to this project are listed here. The format follows
 
 ## Unreleased
 
-Development and CI only. The library source, the vendored H3, the build files
-and the component manifest are the same as in v2.1.0.
+Development and CI only. The library source, the vendored H3, `CMakeLists.txt`,
+`Kconfig` and the component manifest are the same as in v2.1.0.
 
 ### Changed
 
@@ -18,12 +18,14 @@ and the component manifest are the same as in v2.1.0.
 - CI builds the example on ESP-IDF 6.1.1, the firmware pin, and on 6.1, the
   oldest version the manifest allows. The reproducible image check runs on
   both.
-- CI moves from Ubuntu 24.04 to Ubuntu 26.04, and the host tests and the
-  mutation proof move from GCC 14 to GCC 15.
+- CI moves from Ubuntu 24.04 to Ubuntu 26.04. The host tests run with GCC 13,
+  14 and 15 in place of GCC 14 alone, and the mutation proof moves from GCC 14
+  to GCC 15.
+- A new push to a pull request cancels its older CI run.
 
 ### Added
 
-- CI runs both presets on macOS 26 and Ubuntu 26.04.
+- CI runs both presets with Xcode 27 and on Ubuntu 26.04.
 - The README lists the packages for macOS, Fedora and Ubuntu, and the local
   ESP-IDF build commands.
 
