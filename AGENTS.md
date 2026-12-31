@@ -90,9 +90,12 @@ paths. The component manager needs the checkout folder to be named
 
 ## Verification status
 
-Only ESP32-S3 on ESP-IDF 6.1 (commit `fff9895c82d744c7237be8847347bdd1b07c6643`,
-the firmware pin) is built in CI. v1.0.0 ran on that board, v2.0.0 and v2.1.0 have not run
-on a board yet. `idf_component.yml` has no `targets` list, as in v1, by owner
+Only ESP32-S3 is built in CI, on ESP-IDF 6.1.1 (commit
+`051e4c4eb20346e043cdd47bc388fde75ff8af63`, the firmware pin) and on ESP-IDF 6.1
+(commit `fff9895c82d744c7237be8847347bdd1b07c6643`, the oldest version the
+manifest allows). When the firmware moves its pin, move the CI image and this
+line with it. v1.0.0 ran on that board with ESP-IDF 6.1, v2.0.0 and v2.1.0 have
+not run on a board yet. `idf_component.yml` has no `targets` list, as in v1, by owner
 decision. Keep the README saying plainly that this is not a claim of support. Do not claim C3, C6, P4 or any other chip in
 docs, the manifest or CI until a board of that chip has a dated bench record.
 Host tests do not prove hardware behavior.

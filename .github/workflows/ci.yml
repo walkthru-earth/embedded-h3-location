@@ -14,11 +14,9 @@ on:
 permissions:
   contents: read
 
-# Every action is pinned by full commit SHA. The container is pinned by digest
-# to ESP-IDF v6.1, the same IDF the OpenSensor firmware pins in
-# tools/idf-dependencies.lock. The job checks the commit below inside it.
-env:
-  IDF_EXPECTED_COMMIT: fff9895c82d744c7237be8847347bdd1b07c6643
+# Every action is pinned by full commit SHA and every container by digest.
+# ESP-IDF v6.1.1 is the version the OpenSensor firmware pins in
+# tools/idf-dependencies.lock. v6.1 is the oldest one idf_component.yml allows.
 
 jobs:
   host-tests:
@@ -62,13 +60,21 @@ jobs:
         run: tools/mutation_test.sh Debug
 
   esp-idf-build:
-    name: ESP-IDF v6.1 build (${{ matrix.target }})
+    name: ESP-IDF ${{ matrix.idf.version }} build (${{ matrix.target }})
     if: github.event_name != 'schedule'
     runs-on: ubuntu-24.04
-    container: espressif/idf:v6.1@sha256:81893c71bb5e570088901f21def8684c25cd2a9020281bd01b843a7655edb18c
+    container: ${{ matrix.idf.image }}
     strategy:
       fail-fast: false
       matrix:
+        # The build checks that the image holds this commit.
+        idf:
+          - version: v6.1.1
+            image: espressif/idf:v6.1.1@sha256:2b4f966c37eaedc19542b0637a5f850b2eff9478d8e858192aa0073d92c2dc91
+            commit: 051e4c4eb20346e043cdd47bc388fde75ff8af63
+          - version: v6.1
+            image: espressif/idf:v6.1@sha256:81893c71bb5e570088901f21def8684c25cd2a9020281bd01b843a7655edb18c
+            commit: fff9895c82d744c7237be8847347bdd1b07c6643
         # Only ESP32-S3 is hardware verified. No other target is claimed.
         target: [esp32s3]
     steps:
@@ -77,6 +83,8 @@ jobs:
           persist-credentials: false
       - name: Check the container IDF commit
         shell: bash
+        env:
+          IDF_EXPECTED_COMMIT: ${{ matrix.idf.commit }}
         run: |
           git config --global --add safe.directory "$IDF_PATH"
           actual="$(git -C "$IDF_PATH" rev-parse HEAD)"
@@ -140,7 +148,7 @@ jobs:
     name: Reproducible image (two checkout paths)
     if: github.event_name != 'schedule'
     runs-on: ubuntu-24.04
-    container: espressif/idf:v6.1@sha256:81893c71bb5e570088901f21def8684c25cd2a9020281bd01b843a7655edb18c
+    container: espressif/idf:v6.1.1@sha256:2b4f966c37eaedc19542b0637a5f850b2eff9478d8e858192aa0073d92c2dc91
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
