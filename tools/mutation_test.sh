@@ -12,7 +12,12 @@
 # be killed, and they must survive, so the list stays honest.
 #
 # Usage: tools/mutation_test.sh [build type, default Debug]
+# Set CC and CXX to use another compiler, as CI does with GCC 14.
 set -euo pipefail
+
+# Clang, as in CMakePresets.json, because it brings its own ASan and UBSan
+# runtimes on macOS and Linux. Fedora's gcc package does not.
+export CC="${CC:-clang}" CXX="${CXX:-clang++}"
 
 repo="$(cd "$(dirname "$0")/.." && pwd)"
 build_type="${1:-Debug}"

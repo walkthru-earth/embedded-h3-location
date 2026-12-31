@@ -23,8 +23,11 @@ The manifest has no `targets` list, as in v1, so the component manager and the r
 | GCC 15.2.0 (`esp-15.2.0_20251204`), `-std=gnu++23` | ESP-IDF 6.1 example build, local and CI |
 | GCC 14, `-std=c++23` | CI host tests and mutation proof on Ubuntu 24.04 |
 | Clang 23 with libc++, `-std=c++23` | Local host tests on macOS |
+| Apple Clang 21 with libc++, `-std=c++23` | CI host presets on macOS 26 |
+| Clang 21 with libstdc++, `-std=c++23` | CI host presets on Ubuntu 26.04 |
+| Clang 23 with libstdc++ 16, `-std=c++23` | Local host tests and mutation proof on Fedora 45 |
 
-The header needs `__cpp_lib_expected >= 202211L`, the C++23 `std::expected` with monadic operations such as `transform` and `and_then`. libstdc++ defines that value from GCC 13 and libc++ from LLVM 17. GCC 12 defines only `202202L` and stops at the `#error` in the header. GCC 13 and LLVM 17 were not run here, the table above lists what did run.
+The header needs `__cpp_lib_expected >= 202211L`, the C++23 `std::expected` with monadic operations such as `transform` and `and_then`. libstdc++ defines that value from GCC 13 and libc++ from LLVM 17. GCC 12 defines only `202202L` and stops at the `#error` in the header. Clang with libstdc++, the usual pair on Linux, needs Clang 19 or later, because libstdc++ provides `std::expected` only when `__cpp_concepts` is at least `202002L`. GCC 13 and LLVM 17 were not run here, the table above lists what did run.
 
 ## What the library does
 
@@ -274,6 +277,14 @@ CI repeats the two path build on every pull request. The IDF Component Manager f
 
 ## Develop
 
+The host build is the same on macOS and Linux. It needs Clang, CMake 3.21 or later, Make, Git and Python 3.
+
+| System | Install |
+| :--- | :--- |
+| macOS | `xcode-select --install`, then CMake from [cmake.org](https://cmake.org/download/) or `brew install cmake` |
+| Fedora | `sudo dnf install clang cmake make git python3` |
+| Ubuntu 26.04 | `sudo apt install clang cmake make git python3` |
+
 ```bash
 cmake --preset dev        # Debug, ASan and UBSan, writes build/compile_commands.json for clangd
 cmake --build --preset dev
@@ -283,7 +294,9 @@ tools/mutation_test.sh    # every guard mutant must be killed
 tools/check_h3_release.sh # warns when uber/h3 has a newer release
 ```
 
-**Editor support.** A top level host configure always writes `compile_commands.json` (`CMAKE_EXPORT_COMPILE_COMMANDS`), and the committed [`.clangd`](.clangd) reads the one in `build/`, so run `cmake --preset dev` once. CMake generates `h3api.h` into `build/include` at that step, so `src/multipolygon.cpp`, the tests and anything else that includes it shows errors in the editor until then. Before a configure, a fallback gives clangd `-std=c++23` with `include/` and `src/` on the path. `clangd --check=tests/test_multipolygon.cpp` reports 0 errors after `cmake --preset dev`.
+**Compiler.** The presets and `tools/mutation_test.sh` use Clang on both systems, because it brings its own ASan and UBSan runtimes. Fedora's GCC does not, so a sanitizer build with it stops at link with `cannot find /usr/lib64/libasan.so` until you run `sudo dnf install libasan libubsan`. To use GCC, run `cmake --preset dev --fresh -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++`, or set `CC` and `CXX` for the mutation script. A build folder keeps the compiler it was first configured with, so run `cmake --preset dev --fresh` once to move an old one to Clang. `--fresh` needs CMake 3.24.
+
+**Editor support.** clangd is in `clang-tools-extra` on Fedora and in `clangd` on Ubuntu. A top level host configure always writes `compile_commands.json` (`CMAKE_EXPORT_COMPILE_COMMANDS`), and the committed [`.clangd`](.clangd) reads the one in `build/`, so run `cmake --preset dev` once. CMake generates `h3api.h` into `build/include` at that step, so `src/multipolygon.cpp`, the tests and anything else that includes it shows errors in the editor until then. Before a configure, a fallback gives clangd `-std=c++23` with `include/` and `src/` on the path. `clangd --check=tests/test_multipolygon.cpp` reports 0 errors after `cmake --preset dev`.
 
 The tests cover every `Error` value, every H3 error code mapping, the resolution and coordinate bounds, pentagons, invalid cells, coarsening monotonicity and `parent_at` against H3 `cellToParent` for every input and target resolution. For outlines they cover holes, islands, pentagons at every odd resolution, the poles, the whole globe from the 122 resolution 0 cells, every buffer limit, malformed H3 output, each failed allocation, and hundreds of random sets compared bit for bit with H3 `cellsToLinkedMultiPolygon`. `test_multipolygon` runs on a library built with a counting allocator prefix and `test_multipolygon_malloc` runs the same checks on a library that calls plain `malloc`. With `EMBEDDED_H3_LOCATION_ALLOC_PREFIX` set, the public library keeps your prefix and the tests build their own unprefixed copy. `tools/mutation_test.sh` breaks each guard in `src/location.cpp`, `src/multipolygon.cpp`, `multipolygon_capacity` and `nonzero_alloc_size` one at a time and checks that the tests fail. Maintainer rules and the H3 upgrade steps are in [`AGENTS.md`](AGENTS.md).
 

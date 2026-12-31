@@ -6,6 +6,7 @@
       "name": "dev",
       "displayName": "Host tests, Debug, ASan and UBSan, compile_commands.json for clangd",
       "binaryDir": "${sourceDir}/build",
+      "environment": {"CC": "clang", "CXX": "clang++"},
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
         "ENABLE_SANITIZERS": "ON",
@@ -16,6 +17,7 @@
       "name": "release",
       "displayName": "Host tests, Release, ASan and UBSan",
       "binaryDir": "${sourceDir}/build-release",
+      "environment": {"CC": "clang", "CXX": "clang++"},
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Release",
         "ENABLE_SANITIZERS": "ON"
