@@ -108,7 +108,12 @@ them in its error total, but they are not compile errors.
 
 ## Gates
 
-Run all of these before a pull request.
+Run all of these before a pull request. The presets and the mutation script
+default to Clang on macOS and Linux, since Fedora's GCC has no ASan and UBSan
+runtimes by default. The README lists the packages. On macOS, CI runs only the
+two presets, on Apple silicon. It does not run the mutation script or the
+ESP-IDF build there. Keep scripts free of GNU only and BSD only flags, and
+working in the Bash 3.2 that macOS ships.
 
 - `cmake --preset dev && cmake --build --preset dev && ctest --preset dev`
 - the same with the `release` preset
@@ -118,8 +123,9 @@ Run all of these before a pull request.
 - the ESP-IDF build of `examples/basic` for `esp32s3`, once with the default
   allocator and once with `sdkconfig.alloc`, which sets the prefix
 
-CI runs the same jobs. Every action is pinned by full SHA with a version
-comment, and the `espressif/idf` image by digest.
+CI runs the same jobs, with GCC 14 for the host tests and the mutation proof,
+and runs both presets on macOS and Ubuntu. Every action is pinned by full SHA
+with a version comment, and the `espressif/idf` image by digest.
 
 ## Licensing
 

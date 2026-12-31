@@ -47,6 +47,25 @@ jobs:
       - name: Test
         run: ctest --test-dir build --output-on-failure
 
+  host-presets:
+    name: Host presets (${{ matrix.os }}, Clang, ASan + UBSan)
+    if: github.event_name != 'schedule'
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # The commands the README gives developers, on both systems. Clang with
+        # libstdc++ needs Clang 19, so ubuntu-24.04 (Clang 18) is too old.
+        os: [macos-26, ubuntu-26.04]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Preset dev
+        run: cmake --preset dev && cmake --build --preset dev && ctest --preset dev
+      - name: Preset release
+        run: cmake --preset release && cmake --build --preset release && ctest --preset release
+
   mutation:
     name: Mutation proof (every guard killed)
     if: github.event_name != 'schedule'
