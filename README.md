@@ -2,7 +2,7 @@
 
 [![License: CC BY 4.0](https://img.shields.io/badge/License-CC_BY_4.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
 [![C++23](https://img.shields.io/badge/C%2B%2B-23-blue.svg)](https://isocpp.org/)
-[![ESP-IDF](https://img.shields.io/badge/ESP--IDF-6.1%20on%20ESP32--S3-red.svg)](https://docs.espressif.com/projects/esp-idf/)
+[![ESP-IDF](https://img.shields.io/badge/ESP--IDF-6.1.1%20on%20ESP32--S3-red.svg)](https://docs.espressif.com/projects/esp-idf/)
 [![Uber H3](https://img.shields.io/badge/Uber%20H3-v4.6.0-000000.svg)](https://github.com/uber/h3/releases/tag/v4.6.0)
 
 A small C++23 layer over the official [Uber H3](https://github.com/uber/h3) C library for ESP-IDF and host builds. It indexes a position, coarsens a cell to a resolution the caller picks, prints and parses cell text, gives cell centers in degrees or $10^{-7}$ degrees, traces the outline of a set of cells as polygons, and checks ISO 3166-1 alpha-2 codes. Every fallible call returns `std::expected`. Nothing throws or keeps state. Only `cells_to_multipolygon` allocates, inside H3, and it frees all of it before it returns. The allocator H3 calls is yours to pick.
@@ -13,14 +13,14 @@ Built and maintained by **[Walkthru.Earth](https://walkthru.earth)** for privacy
 
 | Target | ESP-IDF | Status |
 | :--- | :--- | :--- |
-| ESP32-S3 | 6.1 (commit `fff9895c`) | The only target CI builds. v1.0.0 was verified on hardware. v2.0.0 and v2.1.0 have not run on a board yet |
+| ESP32-S3 | 6.1.1 (commit `051e4c4e`) and 6.1 (commit `fff9895c`) | The only target CI builds. v1.0.0 was verified on hardware with 6.1. v2.0.0 and v2.1.0 have not run on a board yet |
 | Any other chip | | Not verified and not claimed |
 
-The manifest has no `targets` list, as in v1, so the component manager and the registry do not limit the chip. That is not a claim of support. CI builds only for ESP32-S3, and v2.0.0 and v2.1.0 have not run on any board yet, ESP32-S3 included. Other chips are not blocked, but nothing has built or run there. CI builds `examples/basic` for ESP32-S3 in the `espressif/idf:v6.1` image pinned by digest, and runs the host tests in Debug and Release with ASan and UBSan.
+The manifest has no `targets` list, as in v1, so the component manager and the registry do not limit the chip. That is not a claim of support. CI builds only for ESP32-S3, and v2.0.0 and v2.1.0 have not run on any board yet, ESP32-S3 included. Other chips are not blocked, but nothing has built or run there. CI builds `examples/basic` for ESP32-S3 in the `espressif/idf:v6.1.1` and `espressif/idf:v6.1` images pinned by digest, and runs the host tests in Debug and Release with ASan and UBSan.
 
 | Toolchain | Where it ran |
 | :--- | :--- |
-| GCC 15.2.0 (`esp-15.2.0_20251204`), `-std=gnu++23` | ESP-IDF 6.1 example build, local and CI |
+| GCC 15.2.0 (`esp-15.2.0_20251204`), `-std=gnu++23` | ESP-IDF 6.1.1 and 6.1 example builds, local and CI |
 | GCC 14, `-std=c++23` | CI host tests and mutation proof on Ubuntu 24.04 |
 | Clang 23 with libc++, `-std=c++23` | Local host tests on macOS |
 | Apple Clang 21 with libc++, `-std=c++23` | CI host presets on macOS 26 |
@@ -299,6 +299,17 @@ tools/check_h3_release.sh # warns when uber/h3 has a newer release
 **Editor support.** clangd is in `clang-tools-extra` on Fedora and in `clangd` on Ubuntu. A top level host configure always writes `compile_commands.json` (`CMAKE_EXPORT_COMPILE_COMMANDS`), and the committed [`.clangd`](.clangd) reads the one in `build/`, so run `cmake --preset dev` once. CMake generates `h3api.h` into `build/include` at that step, so `src/multipolygon.cpp`, the tests and anything else that includes it shows errors in the editor until then. Before a configure, a fallback gives clangd `-std=c++23` with `include/` and `src/` on the path. `clangd --check=tests/test_multipolygon.cpp` reports 0 errors after `cmake --preset dev`.
 
 The tests cover every `Error` value, every H3 error code mapping, the resolution and coordinate bounds, pentagons, invalid cells, coarsening monotonicity and `parent_at` against H3 `cellToParent` for every input and target resolution. For outlines they cover holes, islands, pentagons at every odd resolution, the poles, the whole globe from the 122 resolution 0 cells, every buffer limit, malformed H3 output, each failed allocation, and hundreds of random sets compared bit for bit with H3 `cellsToLinkedMultiPolygon`. `test_multipolygon` runs on a library built with a counting allocator prefix and `test_multipolygon_malloc` runs the same checks on a library that calls plain `malloc`. With `EMBEDDED_H3_LOCATION_ALLOC_PREFIX` set, the public library keeps your prefix and the tests build their own unprefixed copy. `tools/mutation_test.sh` breaks each guard in `src/location.cpp`, `src/multipolygon.cpp`, `multipolygon_capacity` and `nonzero_alloc_size` one at a time and checks that the tests fail. Maintainer rules and the H3 upgrade steps are in [`AGENTS.md`](AGENTS.md).
+
+**ESP-IDF build.** These commands ran on Linux with ESP-IDF 6.1.1. They have not been run on macOS. The checkout folder must be named `embedded-h3-location`, also for a git worktree, or the component manager cannot find the component. Install ESP-IDF 6.1.1, the version the OpenSensor firmware pins, with the Espressif guide for [macOS](https://docs.espressif.com/projects/esp-idf/en/v6.1.1/esp32s3/get-started/macos-setup.html) or [Linux](https://docs.espressif.com/projects/esp-idf/en/v6.1.1/esp32s3/get-started/linux-setup.html), activate it in your shell, then build the example with the default allocator and with the prefix.
+
+```bash
+cd examples/basic
+idf.py set-target esp32s3 && idf.py build
+alloc=(-B build-alloc -DSDKCONFIG=build-alloc/sdkconfig "-DSDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.alloc")
+idf.py "${alloc[@]}" set-target esp32s3 && idf.py "${alloc[@]}" build
+```
+
+To compare two images byte for byte, build two copies without `.git`, as CI does. ESP-IDF writes the `git describe` version into the image, so a git checkout and a plain copy differ there.
 
 ## Upstream H3 fixes in the vendored release
 
