@@ -68,7 +68,7 @@ jobs:
       fail-fast: false
       matrix:
         # The build checks that the image holds this commit.
-        idf:
+        idf: &idf_versions
           - version: v6.1.1
             image: espressif/idf:v6.1.1@sha256:2b4f966c37eaedc19542b0637a5f850b2eff9478d8e858192aa0073d92c2dc91
             commit: 051e4c4eb20346e043cdd47bc388fde75ff8af63
@@ -145,10 +145,15 @@ jobs:
           "$nm" build-alloc/embedded_h3_location_basic.elf | grep -E ' T example_h3_'
 
   reproducible:
-    name: Reproducible image (two checkout paths)
+    name: Reproducible image (${{ matrix.idf.version }}, two checkout paths)
     if: github.event_name != 'schedule'
     runs-on: ubuntu-24.04
-    container: espressif/idf:v6.1.1@sha256:2b4f966c37eaedc19542b0637a5f850b2eff9478d8e858192aa0073d92c2dc91
+    container: ${{ matrix.idf.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # The same images as esp-idf-build.
+        idf: *idf_versions
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
