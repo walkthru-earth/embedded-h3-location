@@ -5,6 +5,28 @@ All notable changes to this project are listed here. The format follows
 [Semantic Versioning](https://semver.org/). The public API is
 `include/embedded_h3/location.h`.
 
+## Unreleased
+
+Development and CI only. The library source, the vendored H3, the build files
+and the component manifest are the same as in v2.1.0.
+
+### Changed
+
+- The `dev` and `release` presets and `tools/mutation_test.sh` use Clang by
+  default on macOS and Linux. The presets ignore `CC` and `CXX` from the shell,
+  see the README.
+- CI builds the example on ESP-IDF 6.1.1, the firmware pin, and on 6.1, the
+  oldest version the manifest allows. The reproducible image check runs on
+  both.
+- CI moves from Ubuntu 24.04 to Ubuntu 26.04, and the host tests and the
+  mutation proof move from GCC 14 to GCC 15.
+
+### Added
+
+- CI runs both presets on macOS 26 and Ubuntu 26.04.
+- The README lists the packages for macOS, Fedora and Ubuntu, and the local
+  ESP-IDF build commands.
+
 ## [2.1.0] - 2026-11-21
 
 ### Changed

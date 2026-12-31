@@ -21,7 +21,7 @@ The manifest has no `targets` list, as in v1, so the component manager and the r
 | Toolchain | Where it ran |
 | :--- | :--- |
 | GCC 15.2.0 (`esp-15.2.0_20251204`), `-std=gnu++23` | ESP-IDF 6.1.1 and 6.1 example builds, local and CI |
-| GCC 14, `-std=c++23` | CI host tests and mutation proof on Ubuntu 24.04 |
+| GCC 15, `-std=c++23` | CI host tests and mutation proof on Ubuntu 26.04 |
 | Clang 23 with libc++, `-std=c++23` | Local host tests on macOS |
 | Apple Clang 21 with libc++, `-std=c++23` | CI host presets on macOS 26 |
 | Clang 21 with libstdc++, `-std=c++23` | CI host presets on Ubuntu 26.04 |
@@ -300,7 +300,7 @@ tools/check_h3_release.sh # warns when uber/h3 has a newer release
 
 The tests cover every `Error` value, every H3 error code mapping, the resolution and coordinate bounds, pentagons, invalid cells, coarsening monotonicity and `parent_at` against H3 `cellToParent` for every input and target resolution. For outlines they cover holes, islands, pentagons at every odd resolution, the poles, the whole globe from the 122 resolution 0 cells, every buffer limit, malformed H3 output, each failed allocation, and hundreds of random sets compared bit for bit with H3 `cellsToLinkedMultiPolygon`. `test_multipolygon` runs on a library built with a counting allocator prefix and `test_multipolygon_malloc` runs the same checks on a library that calls plain `malloc`. With `EMBEDDED_H3_LOCATION_ALLOC_PREFIX` set, the public library keeps your prefix and the tests build their own unprefixed copy. `tools/mutation_test.sh` breaks each guard in `src/location.cpp`, `src/multipolygon.cpp`, `multipolygon_capacity` and `nonzero_alloc_size` one at a time and checks that the tests fail. Maintainer rules and the H3 upgrade steps are in [`AGENTS.md`](AGENTS.md).
 
-**ESP-IDF build.** These commands ran on Linux with ESP-IDF 6.1.1. They have not been run on macOS. The checkout folder must be named `embedded-h3-location`, also for a git worktree, or the component manager cannot find the component. Install ESP-IDF 6.1.1, the version the OpenSensor firmware pins, with the Espressif guide for [macOS](https://docs.espressif.com/projects/esp-idf/en/v6.1.1/esp32s3/get-started/macos-setup.html) or [Linux](https://docs.espressif.com/projects/esp-idf/en/v6.1.1/esp32s3/get-started/linux-setup.html), activate it in your shell, then build the example with the default allocator and with the prefix.
+**ESP-IDF build.** These commands ran on Linux with ESP-IDF 6.1.1. They have not been run on macOS. The checkout folder must be named `embedded-h3-location`, also for a git worktree, or the component manager cannot find the component. Install ESP-IDF 6.1.1, the version the OpenSensor firmware pins, with the Espressif guide for [macOS](https://docs.espressif.com/projects/esp-idf/en/v6.1.1/esp32s3/get-started/macos-setup.html) or [Linux](https://docs.espressif.com/projects/esp-idf/en/v6.1.1/esp32s3/get-started/linux-setup.html), [activate it in your shell](https://docs.espressif.com/projects/esp-idf/en/v6.1.1/esp32s3/get-started/linux-macos-start-project.html#activate-the-environment), then build the example with the default allocator and with the prefix.
 
 ```bash
 cd examples/basic

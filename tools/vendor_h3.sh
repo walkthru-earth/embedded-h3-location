@@ -6,12 +6,12 @@
 # tag and rewrite vendor/h3/manifest.json with their SHA-256 hashes. Files are
 # copied byte for byte. Only release tags are accepted, never a branch.
 #
-# Usage: tools/vendor_h3.sh v4.5.0
+# Usage: tools/vendor_h3.sh v4.6.0
 set -euo pipefail
 
 tag="${1:?usage: tools/vendor_h3.sh vX.Y.Z}"
 if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-    echo "error: $tag is not a release tag like v4.5.0" >&2
+    echo "error: $tag is not a release tag like v4.6.0" >&2
     exit 1
 fi
 

@@ -20,16 +20,16 @@ permissions:
 
 jobs:
   host-tests:
-    name: Host tests (${{ matrix.build_type }}, GCC 14, ASan + UBSan)
+    name: Host tests (${{ matrix.build_type }}, GCC 15, ASan + UBSan)
     if: github.event_name != 'schedule'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     strategy:
       fail-fast: false
       matrix:
         build_type: [Debug, Release]
     env:
-      CC: gcc-14
-      CXX: g++-14
+      CC: gcc-15
+      CXX: g++-15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -67,10 +67,10 @@ jobs:
   mutation:
     name: Mutation proof (every guard killed)
     if: github.event_name != 'schedule'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     env:
-      CC: gcc-14
-      CXX: g++-14
+      CC: gcc-15
+      CXX: g++-15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -81,7 +81,7 @@ jobs:
   esp-idf-build:
     name: ESP-IDF ${{ matrix.idf.version }} build (${{ matrix.target }})
     if: github.event_name != 'schedule'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     container: ${{ matrix.idf.image }}
     strategy:
       fail-fast: false
@@ -166,7 +166,7 @@ jobs:
   reproducible:
     name: Reproducible image (${{ matrix.idf.version }}, two checkout paths)
     if: github.event_name != 'schedule'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     container: ${{ matrix.idf.image }}
     strategy:
       fail-fast: false
@@ -205,7 +205,7 @@ jobs:
 
   h3-release:
     name: Newer uber/h3 release check
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

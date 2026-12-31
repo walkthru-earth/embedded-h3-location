@@ -126,7 +126,7 @@ working in the Bash 3.2 that macOS ships.
 - the ESP-IDF build of `examples/basic` for `esp32s3`, once with the default
   allocator and once with `sdkconfig.alloc`, which sets the prefix
 
-CI runs the same jobs, with GCC 14 for the host tests and the mutation proof,
+CI runs the same jobs, with GCC 15 for the host tests and the mutation proof,
 and runs both presets on macOS and Ubuntu. Every action is pinned by full SHA
 with a version comment, and the `espressif/idf` image by digest.
 
@@ -139,14 +139,18 @@ the third-party table in `README.md`.
 
 ## Releases
 
+Between releases, collect changes in `CHANGELOG.md` under `## Unreleased`,
+without brackets. The host configure compares the newest bracketed heading with
+the version, so a bracketed one needs the version bump of step 1.
+
 1. Bump `version` in `idf_component.yml`, `project(... VERSION)` in
    `CMakeLists.txt` and the `EMBEDDED_H3_LOCATION_VERSION_*` macros in
    `include/embedded_h3/location.h`. Configuring the host build fails when
    they or the newest `CHANGELOG.md` heading disagree.
-2. In `CHANGELOG.md`, replace `Unreleased` in the section heading with the
-   release date as `YYYY-MM-DD`, drop the "Not tagged yet" line, and point the
-   compare link at the new tag, for example `compare/v1.0.0...v2.0.0` in
-   place of the branch name. Remove the HTML comment above the links.
+2. In `CHANGELOG.md`, change the section heading to `## [X.Y.Z] - YYYY-MM-DD`
+   with the new version and the release date. Drop a "Not tagged yet" line and
+   an HTML comment above the links, if there are any. Add a compare link for
+   the new tag, for example `compare/v1.0.0...v2.0.0`.
 3. Merge to `main` through a pull request with green CI.
 4. Only the owner tags `vX.Y.Z` on that merge commit, with the same version
    as step 1, and creates the GitHub release. Agents never tag, release or
