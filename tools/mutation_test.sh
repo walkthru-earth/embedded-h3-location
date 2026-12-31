@@ -12,7 +12,7 @@
 # be killed, and they must survive, so the list stays honest.
 #
 # Usage: tools/mutation_test.sh [build type, default Debug]
-# Set CC and CXX to use another compiler, as CI does with GCC 14.
+# Set CC and CXX to use another compiler, as CI does with GCC 15.
 set -euo pipefail
 
 # Clang, as in CMakePresets.json, because it brings its own ASan and UBSan
