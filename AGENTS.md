@@ -108,11 +108,12 @@ them in its error total, but they are not compile errors.
 
 ## Gates
 
-Run all of these before a pull request. They run the same on macOS and Linux.
-The presets and the mutation script use Clang on both, since Fedora's GCC has
-no ASan and UBSan runtimes by default. The README lists the packages. Keep
-scripts free of GNU only and BSD only flags, and working in the Bash 3.2 that
-macOS ships.
+Run all of these before a pull request. The presets and the mutation script
+default to Clang on macOS and Linux, since Fedora's GCC has no ASan and UBSan
+runtimes by default. The README lists the packages. On macOS, CI runs only the
+two presets, on Apple silicon. It does not run the mutation script or the
+ESP-IDF build there. Keep scripts free of GNU only and BSD only flags, and
+working in the Bash 3.2 that macOS ships.
 
 - `cmake --preset dev && cmake --build --preset dev && ctest --preset dev`
 - the same with the `release` preset

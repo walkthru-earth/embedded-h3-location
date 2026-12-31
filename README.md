@@ -277,7 +277,7 @@ CI repeats the two path build on every pull request. The IDF Component Manager f
 
 ## Develop
 
-The host build is the same on macOS and Linux. It needs Clang, CMake 3.21 or later, Make, Git and Python 3.
+The host commands are the same on macOS and Linux. CI runs the two presets on macOS 26 on Apple silicon and on Ubuntu 26.04. It does not run the `tools/` scripts on macOS. The build needs Clang, CMake 3.21 or later, Make, Git and Python 3.
 
 | System | Install |
 | :--- | :--- |
@@ -294,7 +294,7 @@ tools/mutation_test.sh    # every guard mutant must be killed
 tools/check_h3_release.sh # warns when uber/h3 has a newer release
 ```
 
-**Compiler.** The presets and `tools/mutation_test.sh` use Clang on both systems, because it brings its own ASan and UBSan runtimes. Fedora's GCC does not, so a sanitizer build with it stops at link with `cannot find /usr/lib64/libasan.so` until you run `sudo dnf install libasan libubsan`. To use GCC, run `cmake --preset dev --fresh -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++`, or set `CC` and `CXX` for the mutation script. A build folder keeps the compiler it was first configured with, so run `cmake --preset dev --fresh` once to move an old one to Clang. `--fresh` needs CMake 3.24.
+**Compiler.** The presets and `tools/mutation_test.sh` use Clang on both systems, because it brings its own ASan and UBSan runtimes. Fedora's GCC does not, so a sanitizer build with it stops at link with `cannot find /usr/lib64/libasan.so` until you run `sudo dnf install libasan libubsan`. The presets set `CC` and `CXX` themselves, so they ignore the values in your shell. To use GCC with a preset, run `cmake --preset dev --fresh -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++`. On a Mac plain `gcc` is Apple Clang, so name a versioned GCC there. The mutation script does use your `CC` and `CXX`. A build folder keeps the compiler it was first configured with, so run `cmake --preset dev --fresh` once to move an old one to Clang. `--fresh` needs CMake 3.24.
 
 **Editor support.** clangd is in `clang-tools-extra` on Fedora and in `clangd` on Ubuntu. A top level host configure always writes `compile_commands.json` (`CMAKE_EXPORT_COMPILE_COMMANDS`), and the committed [`.clangd`](.clangd) reads the one in `build/`, so run `cmake --preset dev` once. CMake generates `h3api.h` into `build/include` at that step, so `src/multipolygon.cpp`, the tests and anything else that includes it shows errors in the editor until then. Before a configure, a fallback gives clangd `-std=c++23` with `include/` and `src/` on the path. `clangd --check=tests/test_multipolygon.cpp` reports 0 errors after `cmake --preset dev`.
 
